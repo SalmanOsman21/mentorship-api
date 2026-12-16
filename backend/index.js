@@ -68,21 +68,28 @@ app.get('/api/health', (req,res,next)=>{
 })
 
 //Redirect to Swagger
-app.get("/", (req, res) => {
-  res.redirect("/api/docs/");
-});
+// app.get("/", (req, res) => {
+//   res.redirect("/api/docs/");
+// });
+
+if (process.env.NODE_ENV !== "production") {
+    app.get("/", (req, res) => {
+        res.redirect("/api/docs/");
+    });
+}
 
 // server Frontend in production
 
-if(process.env.NODE_ENV === "production"){
-    const _dirname = path.dirname(fileURLToPath(import.meta.url))
+if (process.env.NODE_ENV === "production") {
 
-    app.use(express.static(path.join(_dirname, '../frontend/dist')))
+    const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-    // serve frontend in production
+    app.use(express.static(path.join(__dirname, '../frontend/dist')));
 
-    app.get(/.*/ , (req , res) =>{
-        res.send(path.join(_dirname, '../frontend', 'dist' , 'index.html' ));
+    // Serve the frontend app
+
+    app.get(/.*/, (req, res) => {
+        res.send(path.join(__dirname, '..', 'frontend', 'dist', 'index.html'));
     })
 }
 
