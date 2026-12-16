@@ -6,6 +6,9 @@ import cors from 'cors';
 import morgan from 'morgan';
 import helmet from 'helmet';
 
+import path from 'path';
+import {fileURLToPath} from 'url';
+
 import { logger } from './middlewares/logger.js';
 import userRoutes from './routes/users.js';
 import authRoutes from './routes/auth.js';
@@ -19,6 +22,7 @@ import { errorHandler } from './middlewares/errorHandler.js';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './utils/swagger.js';
 import { limiter } from './middlewares/rateLimiter.js';
+import { url } from 'zod';
 
 dotenv.config();
 
@@ -28,12 +32,11 @@ const PORT = process.env.PORT || 5000;
 // Middleware
 app.use(express.json());
 
-app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec))
 
 app.use(helmet())
 
 app.use(cors({
-  origin: 'http://localhost:5173'
+  origin: ['http://localhost:5173' ,"http://localhost:7000" ]
 }));
 
 
@@ -49,17 +52,39 @@ if(process.env.NODE_ENV == "development"){
 // custom middlewares
 app.use(logger);
 
+
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec))
+
 // Routes
-app.use('/users', userRoutes);
-app.use('/auth', authRoutes);
-app.use('/admin', adminRoutes);
-app.use('/upload', uploadRoutes)
-app.use('/tasks', taskRoutes)
+app.use('/api/users', userRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/upload', uploadRoutes)
+app.use('/api/tasks', taskRoutes)
+
+//api health
+app.get('/api/health', (req,res,next)=>{
+  res.json("server is working..")
+})
 
 //Redirect to Swagger
 app.get("/", (req, res) => {
   res.redirect("/api/docs/");
 });
+
+// server Frontend in production
+
+if(process.env.NODE_ENV === "production"){
+    const _dirname = path.dirname(fileURLToPath(import.meta.url))
+
+    app.use(express.static(path.join(_dirname, '../frontend/dist')))
+
+    // serve frontend in production
+
+    app.get(/.*/ , (req , res) =>{
+        res.send(path.join(_dirname, '../frontend', 'dist' , 'index.html' ));
+    })
+}
 
 
 // Error handling

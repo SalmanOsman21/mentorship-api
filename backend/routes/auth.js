@@ -6,7 +6,6 @@ import { createUserSchema } from '../schemas/userSchema.js';
 
 const router = express.Router();
 
-router.post('/register', validate(createUserSchema), register);
 /**
  * @swagger
  * /auth/register:
@@ -73,11 +72,13 @@ router.post('/register', validate(createUserSchema), register);
  *         description: Current user info
  */
 
+router.post('/register', validate(createUserSchema), register);
 router.post('/login', login);
 
-//protected route
-router.get('/profile', protect, (req, res)=>{
-    res.json("protected route.")
+//protected routes
+router.get('/me', protect, async (req, res) => {
+    console.log("req.user", req.user)
+    // await new Promise(resolve => setTimeout(resolve, 5000))
+    res.json(req.user)
 })
-
 export default router;

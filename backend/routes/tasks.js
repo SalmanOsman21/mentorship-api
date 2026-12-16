@@ -106,8 +106,8 @@ const router = express.Router();
 
 
 
-router.post('/', protect ,createTask);
-router.get('/', protect ,getMyTask)
+router.post('/' , protect,createTask);
+router.get('/' ,protect,getMyTask)
 router.put('/:id', protect ,updateTask);
 router.delete('/:id', protect ,deleteTask);
 

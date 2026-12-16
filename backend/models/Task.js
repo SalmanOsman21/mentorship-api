@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import { string } from "zod";
 
 const taskScheme = new mongoose.Schema(
     {
@@ -7,7 +6,7 @@ const taskScheme = new mongoose.Schema(
         description: String,
         status: {
             type: String,
-            enum: ["pending", "in progress", "completed"],
+            enum: ["pending", "inProgress", "completed"],
             default: "pending"
         },
         dueDate: Date,
@@ -16,8 +15,8 @@ const taskScheme = new mongoose.Schema(
             ref: "User",
             required: true
         }
-    }, {timestamps: true}
-)
+    },
+    { timestamps: true }
+);
 
 export default mongoose.model('Task', taskScheme);
-
