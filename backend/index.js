@@ -81,16 +81,16 @@ if (process.env.NODE_ENV !== "production") {
 // server Frontend in production
 
 if (process.env.NODE_ENV === "production") {
-
     const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-    app.use(express.static(path.join(__dirname, '../frontend/dist')));
+    app.use(express.static(path.join(__dirname, "../frontend/dist")));
 
-    // Serve the frontend app
-
+    // Serve frontend
     app.get(/.*/, (req, res) => {
-        res.send(path.join(__dirname, '..', 'frontend', 'dist', 'index.html'));
-    })
+        res.sendFile(
+            path.join(__dirname, "..", "frontend", "dist", "index.html")
+        );
+    });
 }
 
 
